@@ -21,7 +21,7 @@ async function userRegisterController(req, res) {
     });
 
     if (isExists) {
-        return res.status(400).json({
+        return res.status(422).json({
             message: "User already exists",
             status: "failed"
         });
