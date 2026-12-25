@@ -2,6 +2,11 @@ const mongoose = require("mongoose")
 
 const transactionSchema = new mongoose.Schema({
 
+  initiatedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "user",
+    required: [true, "Transaction must record who initiated it"]
+  },
   fromAccount: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "account",
@@ -24,18 +29,21 @@ const transactionSchema = new mongoose.Schema({
   },
   amount: {
     type: Number,
-    required: [true, "Account is required for a transaction"],
-    min: [0, "transation amount can not be a negative"]
+    required: [true, "Amount is required for a transaction"],
+    min: [0.01, "transaction amount can not be zero or negative"]
   },
   idempotencyKey: {
     type: String,
-    required: [true, "Idempotency Key is required for creating a transactrion"],
-    index: true,
-    unique: true
+    required: [true, "Idempotency Key is required for creating a transaction"],
+  },
+  failureReason: {
+    type: String
   }
 }, {
   timestamps: true
 })
+
+transactionSchema.index({ initiatedBy: 1, idempotencyKey: 1 }, {unique: true})
 
 const transactionModel = mongoose.model("transaction", transactionSchema)
 
